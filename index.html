@@ -326,7 +326,7 @@ html.light .review-card{background:#141013;color:#fff}
 </div>
 
 <script>
-let DB;Promise.all([fetch('./data/meta.json').then(r=>r.json()),...[1,2,3,4].map(i=>fetch('./data/projects-'+i+'.json').then(r=>r.json()))]).then(([m,...ps])=>{DB={...m,projects:ps.flat()};init()});function init(){
+let DB;Promise.all([fetch('./data/meta.json?v=1797282398').then(r=>r.json()),...[1,2,3,4].map(i=>fetch('./data/projects-'+i+'.json?v=1797282398').then(r=>r.json()))]).then(([m,...ps])=>{DB={...m,projects:ps.flat()};init()});function init(){
 const $=s=>document.querySelector(s);
 let tab='all', lbList=[], lbIdx=0;
 const TABS=[
