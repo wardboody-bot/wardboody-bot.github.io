@@ -176,6 +176,19 @@ html.light .review-card{background:#141013;color:#fff}
 .review-card b{display:block;margin-top:16px}
 .review-card small{color:var(--muted)}
 .review-card .draft{display:inline-block;margin-top:12px;border:1px dashed var(--accent);color:var(--accent);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800}
+.review-form{margin-top:34px;background:#1e191d;border:1px solid var(--line);border-radius:18px;padding:26px;max-width:720px}
+html.light .review-form{background:#fff}
+.review-form h3{font-size:24px;margin-bottom:6px}
+.review-form .rf-sub{color:var(--muted);margin-bottom:18px}
+.review-form label{display:block;font-weight:800;margin:14px 0 6px}
+.review-form input[type=text],.review-form textarea{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font-family:inherit;font-size:16px}
+.review-form textarea{min-height:110px;resize:vertical}
+.rf-stars{display:flex;gap:6px;direction:ltr;justify-content:flex-end}
+.rf-stars button{background:none;border:0;font-size:34px;line-height:1;cursor:pointer;color:var(--muted);padding:2px}
+.rf-stars button.on{color:var(--accent)}
+.review-form .hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+.rf-msg{margin-top:14px;font-weight:800;display:none}
+.rf-msg.ok{display:block;color:#2ecc71}.rf-msg.err{display:block;color:var(--accent)}
 .contact-big{font-size:clamp(38px,9vw,64px);line-height:1.1}
 .contact-big em{color:var(--accent);font-style:normal}
 .cc-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--bg2);font-size:24px;margin-bottom:14px}
@@ -280,6 +293,21 @@ html.light .review-card{background:#141013;color:#fff}
  <p class="label">Reviews</p><h2>قالوا عن الشغل</h2>
  <p>كلمات من عملاء وشركاء اشتغلت معاهم في برامج ودبلومات تدريبية.</p>
  <div class="review-grid" id="reviewGrid"></div>
+ <form class="review-form" id="reviewForm" novalidate>
+  <h3>اترك ريفيو ⭐</h3>
+  <p class="rf-sub">اشتغلنا مع بعض؟ رأيك يهمني، وهيظهر هنا على طول.</p>
+  <label for="rfName">الاسم *</label>
+  <input type="text" id="rfName" maxlength="60" required autocomplete="name" placeholder="اسمك">
+  <label for="rfRole">المسمى / الشركة (اختياري)</label>
+  <input type="text" id="rfRole" maxlength="80" autocomplete="organization" placeholder="مثال: مدير تسويق — شركة كذا">
+  <label>تقييمك *</label>
+  <div class="rf-stars" id="rfStars" role="radiogroup" aria-label="التقييم بالنجوم"></div>
+  <label for="rfText">الريفيو *</label>
+  <textarea id="rfText" maxlength="600" required placeholder="اكتب رأيك في الشغل..."></textarea>
+  <div class="hp" aria-hidden="true"><label>سيب دي فاضية<input type="text" id="rfWebsite" tabindex="-1" autocomplete="off"></label></div>
+  <p style="margin-top:18px"><button type="submit" class="btn primary" id="rfSubmit">انشر الريفيو</button></p>
+  <p class="rf-msg" id="rfMsg" role="status"></p>
+ </form>
 </section>
 
 <section class="section rv" id="faq">
@@ -438,7 +466,44 @@ document.querySelectorAll('#certGrid img').forEach((im,i)=>im.onclick=()=>{
  lbList=DB.certs.map((s,j)=>({id:j,title:'شهادة مدرب تفكير',image:s,category:'cert'}));lbIdx=i;
  $('#lightbox').classList.add('open');document.body.style.overflow='hidden';showLB();
 });
-$('#reviewGrid').innerHTML=DB.reviewsReal.map(r=>`<article class="review-card"><div class="stars">★★★★★</div><p>“${r.text}”</p><b>${r.name}</b><small>${r.role}</small></article>`).join('');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const starsHTML=n=>{n=Math.max(1,Math.min(5,parseInt(n,10)||5));return '★'.repeat(n)+'☆'.repeat(5-n)};
+const reviewCard=r=>`<article class="review-card"><div class="stars">${starsHTML(r.rating)}</div><p>“${esc(r.text)}”</p><b>${esc(r.name)}</b>${r.role?`<small>${esc(r.role)}</small>`:''}</article>`;
+let visitorReviews=[];
+function renderReviews(){$('#reviewGrid').innerHTML=visitorReviews.map(reviewCard).join('')+DB.reviewsReal.map(r=>reviewCard({...r,rating:5})).join('')}
+renderReviews();
+let rfRating=5;const rfStarsEl=$('#rfStars');
+function paintStars(){rfStarsEl.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${n<=rfRating?'on':''}" aria-label="${n} نجوم">★</button>`).join('');
+ rfStarsEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{rfRating=+b.dataset.n;paintStars()})}
+paintStars();
+const rfMsg=$('#rfMsg');
+function rfShow(t,ok){rfMsg.textContent=t;rfMsg.className='rf-msg '+(ok?'ok':'err')}
+async function loadVisitorReviews(){
+ if(!DB.reviewsApi)return;
+ try{const r=await fetch(DB.reviewsApi);const j=await r.json();
+  if(j&&j.ok&&Array.isArray(j.reviews)){visitorReviews=j.reviews;renderReviews()}}catch(e){}
+}
+loadVisitorReviews();
+$('#reviewForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('#rfName').value.trim(),role=$('#rfRole').value.trim(),text=$('#rfText').value.trim();
+ if(name.length<2)return rfShow('اكتب اسمك الأول 🙏',false);
+ if(text.length<3)return rfShow('اكتب الريفيو الأول 🙏',false);
+ if(/https?:\/\/|www\./i.test(text+' '+name))return rfShow('الريفيو من غير لينكات لو سمحت 🙏',false);
+ if(!DB.reviewsApi)return rfShow('قسم الريفيوهات بيفتح قريب، ابعتلي رأيك واتساب دلوقتي ❤️',false);
+ const btn=$('#rfSubmit');btn.disabled=true;btn.textContent='بيتنشر...';
+ try{
+  const r=await fetch(DB.reviewsApi,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({name,role,rating:rfRating,text,website:$('#rfWebsite').value})});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'server');
+  visitorReviews.unshift({name,role,rating:rfRating,text});renderReviews();
+  e.target.reset();rfRating=5;paintStars();
+  rfShow('شكرًا يا بطل ❤️ الريفيو اتنشر فوق.',true);
+  document.querySelector('#reviews').scrollIntoView({behavior:'smooth'});
+ }catch(err){rfShow('حصلت مشكلة في النشر، جرّب تاني كمان شوية 🙏',false)}
+ btn.disabled=false;btn.textContent='انشر الريفيو';
+});
 
 const visuals=DB.visualIds.map(id=>DB.projects.find(p=>p.id===id)).filter(Boolean);
 $('#visualGrid').innerHTML=visuals.map(p=>cardHTML(p,false)).join('');
