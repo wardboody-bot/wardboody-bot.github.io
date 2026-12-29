@@ -21,7 +21,10 @@ header img{width:52px;height:52px;object-fit:cover;object-position:top;border-ra
 .hero .rule{color:var(--gold);letter-spacing:6px}
 .hero h1{font-family:'Rakkas',serif;font-size:clamp(52px,11vw,110px);line-height:1.15;color:var(--cream)}
 .hero p{font-family:'Amiri',serif;font-size:clamp(20px,4vw,28px);color:var(--gold);margin:6px 0 20px}
-.hero img.char{width:min(420px,82vw);display:block;margin:0 auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+.hero img.char{width:min(420px,82vw);display:block;margin:0 auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55));transform-origin:50% 92%;animation:charIn .9s ease-out both,charFloat 3.6s ease-in-out .9s infinite}
+@keyframes charIn{from{opacity:0;transform:translateY(46px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes charFloat{0%,100%{transform:translateY(0) rotate(-1.1deg)}50%{transform:translateY(-14px) rotate(1.1deg)}}
+@media (prefers-reduced-motion:reduce){.hero img.char{animation:none}}
 .btn{display:inline-block;background:var(--mustard);color:var(--dark);font-family:'Rakkas',serif;font-size:24px;padding:10px 38px;border-radius:999px;text-decoration:none;margin:18px 0 30px}
 .menu-ground{background-color:var(--rust);background-image:radial-gradient(circle at 15% 20%,rgba(255,243,214,.06) 0 140px,transparent 141px),radial-gradient(circle at 85% 80%,rgba(29,15,10,.16) 0 180px,transparent 181px);background-size:700px 700px,820px 820px;padding:40px 14px 60px}
 .menu-ground>h2{font-family:'Rakkas',serif;font-size:clamp(46px,9vw,84px);text-align:center;color:var(--cream)}
