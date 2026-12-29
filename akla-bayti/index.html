@@ -90,11 +90,9 @@ function goSec(i,btn){document.querySelectorAll('.bar button').forEach(x=>x.clas
 document.querySelectorAll('.add').forEach(b=>b.onclick=()=>{const n=b.dataset.name;cart[n]=cart[n]||{q:0,p:+b.dataset.price};cart[n].q++;render()});
 function render(){let n=0,total=0;Object.values(cart).forEach(v=>{n+=v.q;total+=v.q*v.p});
  document.getElementById('cartinfo').textContent=n?`سلتك: ${n} صنف · ${total} ج`:'سلتك فاضية'}
-function checkout(){const lines=Object.entries(cart).map(([k,v])=>`- ${k} × ${v.q}`);
- const msg=lines.length?`أهلاً أكل بيتي في دمنهور، عاوز أحجز:
-${lines.join('
-')}`:'أهلاً أكل بيتي في دمنهور، عاوز أستفسر عن المنيو';
- window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`,'_blank')}
+function checkout(){const lines=Object.entries(cart).map(([k,v])=>'- '+k+' × '+v.q);
+ const msg=lines.length?('أهلاً أكل بيتي في دمنهور، عاوز أحجز:'+String.fromCharCode(10)+lines.join(String.fromCharCode(10))):'أهلاً أكل بيتي في دمنهور، عاوز أستفسر عن المنيو';
+ window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank')}
 </script>
 </body>
 </html>
