@@ -63,7 +63,7 @@ footer a{color:var(--mustard);font-weight:800;text-decoration:none}
  .hero p{font-size:21px;margin:4px 0 8px}
  .hero img.char{width:min(300px,68vw)}
  .cartbar{padding:10px 14px}
- .cartbar button{font-size:24px;padding:10px 26px}
+ .cartbar button{font-size:20px;padding:8px 20px}
  #cartinfo{font-size:16px;white-space:nowrap}
  .bar{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding:10px 12px;scrollbar-width:none}
  .bar button{white-space:nowrap;flex:0 0 auto}
@@ -116,5 +116,15 @@ function checkout(){const lines=Object.entries(cart).map(([k,v])=>'- '+k+' × '+
  const msg=lines.length?('أهلاً أكل بيتي في دمنهور، عاوز أحجز:'+String.fromCharCode(10)+lines.join(String.fromCharCode(10))):'أهلاً أكل بيتي في دمنهور، عاوز أستفسر عن المنيو';
  window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg),'_blank')}
 </script>
+
+<div class="float-icons">
+<a class="fi call" href="tel:+20453367745" aria-label="اتصال"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.4 21 3 13.6 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></a>
+<a class="fi fb" href="https://www.facebook.com/share/p/19Fe8jHcTW/" target="_blank" rel="noopener" aria-label="فيسبوك"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></a>
+</div>
+<style>
+.float-icons{position:fixed;left:14px;bottom:96px;display:flex;flex-direction:column;gap:12px;z-index:30}
+.fi{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.fi.call{background:#f2c14e}.fi.fb{background:#1877f2}
+</style>
 </body>
 </html>
