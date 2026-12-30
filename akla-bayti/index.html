@@ -138,5 +138,34 @@ function checkout(){const lines=Object.entries(cart).map(([k,v])=>'- '+k+' × '+
 .fi{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .fi.call{background:#f2c14e}.fi.fb{background:#1877f2}
 </style>
+
+<style>
+.hero{perspective:900px}
+.hero img.char{transform-style:preserve-3d;will-change:transform}
+.orb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(1px);opacity:.85;animation:orbFloat 6s ease-in-out infinite}
+@keyframes orbFloat{0%,100%{transform:translateY(0) translateZ(40px)}50%{transform:translateY(-26px) translateZ(90px)}}
+.card{transform-style:preserve-3d;transition:transform .35s ease}
+</style>
+<script>
+(function(){
+ var hero=document.querySelector('.hero'),ch=document.querySelector('.hero img.char');
+ if(!hero||!ch)return;
+ var cols=['#f2c14e','#e4572e','#7fb069','#f6e7c8'];
+ for(var i=0;i<14;i++){var o=document.createElement('span');o.className='orb';var sz=8+Math.random()*20;
+  o.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(Math.random()*94)+'%;top:'+(18+Math.random()*70)+'%;background:radial-gradient(circle at 32% 30%,#fff8,'+cols[i%4]+' 62%);animation-delay:'+(Math.random()*4)+'s;animation-duration:'+(4.5+Math.random()*3.5)+'s';
+  hero.appendChild(o);}
+ function tilt(x,y){var r=hero.getBoundingClientRect();var px=(x-r.left)/r.width-.5,py=(y-r.top)/r.height-.5;
+  ch.style.transform='rotateY('+(px*16)+'deg) rotateX('+(-py*10)+'deg) translateZ(30px)';}
+ hero.addEventListener('pointermove',function(e){tilt(e.clientX,e.clientY)});
+ hero.addEventListener('pointerleave',function(){ch.style.transform=''});
+ if(window.DeviceOrientationEvent){window.addEventListener('deviceorientation',function(e){
+  if(e.gamma==null)return;ch.style.transform='rotateY('+(e.gamma*.45)+'deg) rotateX('+((e.beta-45)*-.22)+'deg) translateZ(30px)';});}
+ document.querySelectorAll('.card').forEach(function(c){
+  c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();
+   var px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+   c.style.transform='perspective(900px) rotateY('+(px*5)+'deg) rotateX('+(-py*5)+'deg)';});
+  c.addEventListener('pointerleave',function(){c.style.transform=''});});
+})();
+</script>
 </body>
 </html>
